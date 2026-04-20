@@ -1,10 +1,23 @@
+import { TanStackDevtools } from "@tanstack/react-devtools"
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
-import { TanStackDevtools } from "@tanstack/react-devtools"
 
 import appCss from "../styles.css?url"
 
-export const Route = createRootRoute({
+import type { QueryClient } from "@tanstack/react-query"
+import { getSession } from "@/lib/auth.functions"
+import { Toaster } from "@/components/ui/sonner"
+
+interface RouterContext {
+  queryClient: QueryClient;
+  session: Awaited<ReturnType<typeof getSession>>;
+}
+
+export const Route = createRootRoute<RouterContext>({
+  beforeLoad: async () => {
+    const session = await getSession();
+    return { session };
+  },
   head: () => ({
     meta: [
       {
@@ -15,7 +28,8 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "TanStack Start Starter",
+        title: "Desa Kita",
+        description: "Aplikasi Desa Kita",
       },
     ],
     links: [
@@ -30,12 +44,13 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning suppressContentEditableWarning>
       <head>
         <HeadContent />
       </head>
       <body>
         {children}
+        <Toaster />
         <TanStackDevtools
           config={{
             position: "bottom-right",
